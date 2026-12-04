@@ -97,6 +97,22 @@
     }
   }
 
+  // Pastille du nombre de favoris, dans le jaune de l'étoile des cartes
+  .nav-badge {
+    display: inline-grid;
+    place-items: center;
+    min-width: 1.4rem;
+    height: 1.4rem;
+    padding: 0 0.4rem;
+    font-size: 0.75rem;
+    font-weight: 800;
+    line-height: 1;
+    color: var(--favorite-dark);
+    background: var(--favorite-light);
+    border: 1.5px solid var(--favorite-soft);
+    border-radius: 999px;
+  }
+
 }
 
 // Action de compte, distincte des liens de navigation
@@ -190,7 +206,7 @@
 }
 
 @media (max-width: 360px) {
-  .nav-links a span {
+  .nav-links a span:not(.nav-badge) {
     position: absolute;
     width: 1px;
     height: 1px;

@@ -9,17 +9,22 @@ import { Pollution, POLLUTION_TYPE_ICONS, POLLUTION_TYPES } from '../../models/p
 import { confirmDelete, showError } from '../../utils/alerts';
 import { PollutionLevelPipe } from '../../pipes/pollution-level-pipe';
 import { HighlightPollutionDirective } from '../../directives/highlight-pollution-directive';
+import { Store } from '@ngxs/store';
+import { FavoriteButtonComponent } from '../favorite-button/favorite-button';
+import { RemoveFavorite } from '../../store/favorites/favorites.actions';
+import { FavoritesState } from '../../store/favorites/favorites.state';
 
 @Component({
   selector: 'app-pollution-list',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DatePipe, RouterLink, ReactiveFormsModule, PollutionLevelPipe, HighlightPollutionDirective],
+  imports: [DatePipe, RouterLink, ReactiveFormsModule, PollutionLevelPipe, HighlightPollutionDirective, FavoriteButtonComponent],
   templateUrl: './pollution-list.html',
   styleUrl: './pollution-list.scss'
 })
 export class PollutionListComponent implements OnInit {
   private readonly pollutionService = inject(PollutionService);
+  private readonly store = inject(Store);
 
   pollutions = signal<Pollution[]>([]);
   isLoading = signal(true);
@@ -28,11 +33,15 @@ export class PollutionListComponent implements OnInit {
   readonly typesPollution = POLLUTION_TYPES;
   readonly typeIcons = POLLUTION_TYPE_ICONS;
 
+  private readonly isFavorite = this.store.selectSignal(FavoritesState.isFavorite);
+  readonly favoritesCount = this.store.selectSignal(FavoritesState.countFavorites);
+
   filters = new FormGroup({
     search: new FormControl('', { nonNullable: true }),
     types: new FormControl<string[]>([], { nonNullable: true }), // plusieurs types possibles
     dateFrom: new FormControl('', { nonNullable: true }),
-    dateTo: new FormControl('', { nonNullable: true })
+    dateTo: new FormControl('', { nonNullable: true }),
+    onlyFavorites: new FormControl(false, { nonNullable: true })
   });
 
   private readonly filterValues = toSignal(
@@ -41,24 +50,25 @@ export class PollutionListComponent implements OnInit {
   );
 
   hasActiveFilters = computed(() => {
-    const { search, types, dateFrom, dateTo } = this.filterValues();
-    return !!(search || dateFrom || dateTo || types.length);
+    const { search, types, dateFrom, dateTo, onlyFavorites } = this.filterValues();
+    return !!(search || dateFrom || dateTo || types.length || onlyFavorites);
   });
 
   filteredPollutions = computed(() => {
-    const { search, types, dateFrom, dateTo } = this.filterValues();
+    const { search, types, dateFrom, dateTo, onlyFavorites } = this.filterValues();
     const text = search.trim().toLowerCase();
+    const isFavorite = this.isFavorite();
 
     return this.pollutions().filter(p => {
       const matchText = !text ||
         p.titre.toLowerCase().includes(text) ||
         p.lieu.toLowerCase().includes(text);
-      // aucun type coché = tous les types
       const matchType = types.length === 0 || types.includes(p.type);
       const matchFrom = !dateFrom || p.date >= dateFrom;
       const matchTo = !dateTo || p.date <= dateTo;
+      const matchFavorite = !onlyFavorites || isFavorite(p.id!);
 
-      return matchText && matchType && matchFrom && matchTo;
+      return matchText && matchType && matchFrom && matchTo && matchFavorite;
     });
   });
 
@@ -92,7 +102,10 @@ export class PollutionListComponent implements OnInit {
     if (!(await confirmDelete())) return;
 
     this.pollutionService.deletePollution(id).subscribe({
-      next: () => this.pollutions.update(list => list.filter(p => p.id !== id)),
+      next: () => {
+        this.pollutions.update(list => list.filter(p => p.id !== id));
+        this.store.dispatch(new RemoveFavorite(id)); 
+      },
       error: () => void showError('La suppression a échoué.')
     });
   }
