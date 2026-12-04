@@ -1,0 +1,14 @@
+<button
+  type="button"
+  class="btn-favorite"
+  [class.btn-icon]="variant() === 'icon'"
+  [class.btn-favorite--active]="isFavorite()"
+  [attr.aria-pressed]="isFavorite()"
+  [title]="isFavorite() ? 'Retirer des favoris' : 'Ajouter aux favoris'"
+  (click)="toggle($event)"
+>
+  <i class="fa-star" [class.fa-solid]="isFavorite()" [class.fa-regular]="!isFavorite()"></i>
+  @if (variant() === 'full') {
+    <span>{{ isFavorite() ? 'Retirer des favoris' : 'Ajouter aux favoris' }}</span>
+  }
+</button>

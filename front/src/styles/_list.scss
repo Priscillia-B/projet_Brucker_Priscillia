@@ -189,6 +189,23 @@
   &:has(input:focus-visible) { box-shadow: var(--focus-ring); }
 }
 
+// Variante jaune pour le filtre "Favoris uniquement"
+.filters .type-chip--favorite {
+  justify-self: start;
+
+  i { color: var(--favorite); }
+
+  &:hover { border-color: var(--favorite); }
+
+  &:has(input:checked) {
+    color: var(--favorite-dark);
+    background: var(--favorite-light);
+    border-color: var(--favorite);
+
+    i { color: var(--favorite); }
+  }
+}
+
 .input-icon {
   position: relative;
 
@@ -240,6 +257,18 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
+    }
+
+    // Étoile des favoris en haut à droite (au-dessus de la photo)
+    .btn-favorite {
+      position: absolute;
+      top: 0.6rem;
+      right: 0.6rem;
+      z-index: 1;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      box-shadow: var(--shadow-sm);
     }
 
     > i {

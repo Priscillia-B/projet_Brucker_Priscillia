@@ -88,6 +88,28 @@
     white-space: nowrap;
   }
 
+  // Étoile des favoris (voir components/favorite-button)
+  &.btn-favorite {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    @include btn-secondary;
+  }
+
+  &.btn-favorite--active {
+    color: var(--favorite-dark);
+    background-color: var(--favorite-light);
+    border-color: var(--favorite-soft);
+
+    i { color: var(--favorite); animation: favorite-pop 0.35s ease; }
+
+    &:hover:not(:disabled) {
+      background-color: var(--favorite-soft);
+      border-color: var(--favorite);
+    }
+  }
+
   &.btn-icon {
     display: inline-grid;
     place-items: center;
@@ -121,6 +143,20 @@
   }
 }
 
+// Le composant <app-favorite-button> ne crée pas de boîte : son bouton se place
+// directement dans la rangée de boutons (même largeur que les autres)
+app-favorite-button { display: contents; }
+
+@keyframes favorite-pop {
+  0%   { transform: scale(1); }
+  50%  { transform: scale(1.35); }
+  100% { transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-favorite--active i { animation: none; }
+}
+
 /* ============ Fenêtres SweetAlert (voir app/utils/alerts.ts) ============ */
 .swal2-popup {
   border-radius: var(--radius-lg);
@@ -142,4 +178,11 @@
 
   &--cancel { @include btn-cancel; }
   &--danger { @include btn-danger; }
+}
+// Notifications discrètes (toast)
+.swal2-popup.swal2-toast {
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-md);
+
+  .swal2-title { font-size: 0.95rem; }
 }

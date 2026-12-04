@@ -1,0 +1,63 @@
+<div class="form-wrapper">
+  <div class="form-card form-card--favorites">
+    <div class="card-badge" aria-hidden="true"><i class="fa-solid fa-star"></i></div>
+
+    <header class="panel-header">
+      <div>
+        <h2 class="panel-title"><i class="fa-solid fa-star"></i> Mes favoris</h2>
+        <p class="list-count">{{ count() }} pollution(s) suivie(s)</p>
+      </div>
+      @if (count() > 0) {
+        <button type="button" class="btn-inline btn-cancel" (click)="clearAll()">
+          Vider tous mes favoris
+        </button>
+      }
+    </header>
+
+    @if (count() === 0) {
+      <div class="favorites-empty">
+        <i class="fa-regular fa-star" aria-hidden="true"></i>
+        <p class="favorites-empty__title">Aucun favori enregistré</p>
+        <p class="favorites-empty__text">
+          Cliquez sur l'étoile d'un signalement pour le suivre et le retrouver ici.
+        </p>
+        <button type="button" class="btn-inline" routerLink="/pollutions">
+          <i class="fa-solid fa-map-location-dot"></i> Voir les pollutions
+        </button>
+      </div>
+    } @else {
+      <div class="list-results">
+        @for (p of favorites(); track p.id) {
+          <article class="pollution-card" [routerLink]="['/pollutions', p.id]">
+            <div class="pollution-card__media">
+              <app-favorite-button [pollution]="p" />
+              @if (p.photoUrl) {
+                <img [src]="p.photoUrl" [alt]="p.titre" />
+              } @else {
+                <i class="fa-solid {{ typeIcons[p.type] ?? 'fa-circle-question' }}" aria-hidden="true"></i>
+              }
+            </div>
+
+            <div class="pollution-card__body">
+              <span class="summary-eyebrow">{{ p.type }}</span>
+              <h3>{{ p.titre }}</h3>
+              @if (p.indice != null) {
+                <span class="pollution-level" [appHighlightPollution]="p.indice">
+                  {{ p.indice | pollutionLevel }} ({{ p.indice }})
+                </span>
+              }
+              <p class="pollution-card__meta"><i class="fa-solid fa-location-dot"></i> {{ p.lieu }}</p>
+              <p class="pollution-card__meta"><i class="fa-regular fa-calendar-days"></i> {{ p.date | date: 'dd/MM/yyyy' }}</p>
+            </div>
+
+            <div class="pollution-card__actions">
+              <button type="button" class="btn-inline" [routerLink]="['/pollutions', p.id]" (click)="$event.stopPropagation()">
+                Voir le détail
+              </button>
+            </div>
+          </article>
+        }
+      </div>
+    }
+  </div>
+</div>
