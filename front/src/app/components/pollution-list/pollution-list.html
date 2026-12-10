@@ -23,6 +23,13 @@
               </div>
             </div>
 
+            <!-- Favoris : n'affiche que les pollutions mises en favori -->
+            <label class="type-chip type-chip--favorite">
+              <input type="checkbox" formControlName="onlyFavorites" />
+              <i class="fa-star" [class.fa-solid]="filters.controls.onlyFavorites.value" [class.fa-regular]="!filters.controls.onlyFavorites.value" aria-hidden="true"></i>
+              Favoris uniquement ({{ favoritesCount() }})
+            </label>
+
             <div class="filter-dates">
               <div class="filter">
                 <label for="dateFrom">Du</label>
@@ -82,6 +89,7 @@
               @for (p of filteredPollutions(); track p.id) {
                 <article class="pollution-card" [routerLink]="['/pollutions', p.id]">
                   <div class="pollution-card__media">
+                    <app-favorite-button [pollution]="p" />
                     @if (p.photoUrl) {
                       <img [src]="p.photoUrl" [alt]="p.titre" />
                     } @else {

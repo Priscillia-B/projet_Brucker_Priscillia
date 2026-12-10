@@ -6,12 +6,15 @@ import { mapUrl, Pollution } from '../../models/pollution';
 import { confirmDelete, showError } from '../../utils/alerts';
 import { PollutionLevelPipe } from '../../pipes/pollution-level-pipe';
 import { HighlightPollutionDirective } from '../../directives/highlight-pollution-directive';
+import { Store } from '@ngxs/store';
+import { FavoriteButtonComponent } from '../favorite-button/favorite-button';
+import { RemoveFavorite } from '../../store/favorites/favorites.actions';
 
 @Component({
   selector: 'app-pollution-detail',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DatePipe, RouterLink, PollutionLevelPipe, HighlightPollutionDirective],
+  imports: [DatePipe, RouterLink, PollutionLevelPipe, HighlightPollutionDirective, FavoriteButtonComponent],
   templateUrl: './pollution-detail.html',
   styleUrl: './pollution-detail.scss'
 })
@@ -19,6 +22,7 @@ export class PollutionDetailComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly pollutionService = inject(PollutionService);
+  private readonly store = inject(Store);
 
   pollution = signal<Pollution | null>(null);
   isLoading = signal(true);
@@ -41,7 +45,10 @@ export class PollutionDetailComponent implements OnInit {
     if (!(await confirmDelete())) return;
 
     this.pollutionService.deletePollution(id).subscribe({
-      next: () => void this.router.navigate(['/pollutions']),
+      next: () => {
+        this.store.dispatch(new RemoveFavorite(id));
+        void this.router.navigate(['/pollutions']);
+      },
       error: () => void showError('La suppression a échoué.')
     });
   }

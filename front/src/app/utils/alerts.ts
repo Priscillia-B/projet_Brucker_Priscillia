@@ -45,3 +45,32 @@ export async function confirmLeave(): Promise<boolean> {
   });
   return result.isConfirmed;
 }
+
+export async function confirmClearFavorites(): Promise<boolean> {
+  const Swal = await loadSwal();
+  const result = await Swal.fire({
+    title: 'Vider tous vos favoris ?',
+    text: 'Les signalements eux-mêmes ne seront pas supprimés.',
+    icon: 'warning',
+    showCancelButton: true,
+    confirmButtonText: 'Oui, tout vider',
+    cancelButtonText: 'Annuler',
+    reverseButtons: true,
+    buttonsStyling: false,
+    customClass: { ...buttonClasses, confirmButton: 'swal-btn swal-btn--danger' }
+  });
+  return result.isConfirmed;
+}
+
+export async function showToast(message: string, icon: 'success' | 'info' = 'success'): Promise<void> {
+  const Swal = await loadSwal();
+  void Swal.fire({
+    toast: true,
+    position: 'bottom-end',
+    icon,
+    title: message,
+    showConfirmButton: false,
+    timer: 2200,
+    timerProgressBar: true
+  });
+}

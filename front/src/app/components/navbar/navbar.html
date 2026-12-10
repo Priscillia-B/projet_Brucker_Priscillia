@@ -5,11 +5,17 @@
   </a>
 
   <div class="nav-right">
-    @if (isAuthenticated() && user(); as user) {
+    @if (user(); as user) {
       <ul class="nav-links">
         <li>
           <a routerLink="/pollutions" routerLinkActive="active-link">
             <i class="fa-solid fa-map-location-dot"></i><span>Pollutions</span>
+          </a>
+        </li>
+        <li>
+          <a routerLink="/favoris" routerLinkActive="active-link" [attr.aria-label]="'Favoris (' + favoritesCount() + ')'">
+            <i class="fa-solid fa-star"></i><span>Favoris</span>
+            <span class="nav-badge" aria-hidden="true">{{ favoritesCount() }}</span>
           </a>
         </li>
         <li>

@@ -55,6 +55,7 @@
               </ul>
 
               <div class="button-row">
+                <app-favorite-button [pollution]="p" variant="full" />
                 <button type="button" class="btn-danger" (click)="deletePollution(p.id!)">
                   <i class="fa-regular fa-trash-can"></i> Supprimer
                 </button>

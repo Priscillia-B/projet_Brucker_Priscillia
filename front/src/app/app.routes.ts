@@ -25,18 +25,12 @@ export const routes: Routes = [
   {
     path: 'pollutions',
     canMatch: [authGuard],
-    loadComponent: () => import('./components/pollution-list/pollution-list').then(m => m.PollutionListComponent)
+    loadChildren: () => import('./pollution.routes').then(m => m.POLLUTION_ROUTES)
   },
   {
-    path: 'pollutions/:id',
+    path: 'favoris',
     canMatch: [authGuard],
-    loadComponent: () => import('./components/pollution-detail/pollution-detail').then(m => m.PollutionDetailComponent)
-  },
-  {
-    path: 'pollutions/:id/edit',
-    canMatch: [authGuard],
-    canDeactivate: [unsavedChangesGuard],
-    loadComponent: () => import('./components/report-form/report-form').then(m => m.ReportFormComponent)
+    loadComponent: () => import('./components/favorites/favorites').then(m => m.FavoritesComponent)
   },
   {
     path: 'users',
